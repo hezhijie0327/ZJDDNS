@@ -141,6 +141,25 @@ Family-wide Markdown rules, shared verbatim across all ZJ projects:
 - **README badges** (shields.io, after the title, in order): Version (only where a real version exists, linked to the repo's GitHub releases), License (Apache 2.0 with Commons Clause — every project), primary-language badge (Go / TypeScript / Bash / Python / Docker), Biome for TypeScript projects; pure data/config repos get License only. Version links use the real GitHub repo name.
 - **Formatting**: ATX headings (`#`), never skip a level; code fences always carry a language tag (`bash`, `go`, `json`, `text` for trees); tables for structured reference; no decorative emoji in headings or bullets; bold for key terms only.
 
+## Log format
+
+**Every log line follows one format. Levels differ in what they reveal. Logging never slows the update cycle.**
+
+Message format (all levels):
+
+```
+<PREFIX>: <lowercase phrase>[: <err>] [— follow-up action] [| key=value, ...]
+```
+
+- **Prefix**: one of the canonical prefixes listed in the Logging section below. Filters and gating depend on it — never log without one.
+- **Lowercase start** after the prefix (acronyms keep natural case: `DNS`, `TTL`, `WAN`, `IPv6`). No trailing period.
+- **Failures**: `<thing> failed: %v` — not `X error: %v`, not `failed to X`, not `cannot X`. Always append the error when one is in hand; never drop it.
+- **key=value fields**: `snake_case`, comma-separated, Debug only — `LOOKUP: ... | record_type=A, ttl=300`.
+- **Error chains**: `fmt.Errorf` uses a lowercase noun phrase + `%w` — never `%s`/`%v` (they break `errors.Is/As`). No component prefix inside an error string; the log layer owns the prefix (avoids `IPDETECT: ipdetect: ...` doubling).
+- **RFC citations**: behaviors implementing or constrained by a specific RFC cite it inline as `(RFC NNNN §x)` in the log/error text — the hand-rolled DNS wire layer in `internal/ipdetect` cites RFC 1035.
+- **Levels**: Error = component failure / data-loss risk. Warn = rare boundary or fallback-path failure — at most once per record and cycle here, no sampling machinery. Info = lifecycle + state changes, never per-cycle routine detail. Debug = per-cycle detail.
+- **Gating**: bare `Debugf` is worry-free in an interval-driven updater (default 300 s per cycle); wrap one in `if log.IsDebug() { ... }` only when argument evaluation is expensive (`time.Now().Format(...)`, `.String()`), moving it inside the gate. Untrusted wire data (DNS responses) is parsed into returned errors, never logged raw.
+
 ## Project
 
 ZJDDNS — a lightweight, zero-dependency DDNS updater that keeps DNS records in sync with the WAN IP. Pure Go, module `zjddns` (Go 1.27.0, `CGO_ENABLED=0` compatible), **zero third-party dependencies** (a deliberate feature — do not add external packages without explicit approval; DNS queries are hand-rolled for this reason). Cloudflare is the first DDNS provider behind a Provider abstraction; more providers are expected.
