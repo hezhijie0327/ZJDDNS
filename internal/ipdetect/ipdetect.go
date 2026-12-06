@@ -62,15 +62,15 @@ func (d *Detector) IPv6() (IP, error) { return d.detect(true) }
 // detect runs DNS-first detection with the HTTP trace fallback.
 func (d *Detector) detect(forceIPv6 bool) (IP, error) {
 	if ip, err := d.detectViaDNS(forceIPv6); err == nil {
-		log.Debugf("IPDETECT: Detected via DNS: %s", ip.Value)
+		log.Debugf("IPDETECT: detected via DNS: %s", ip.Value)
 		return ip, nil
 	} else {
-		log.Warnf("IPDETECT: DNS detection failed (%v), falling back to HTTP", err)
+		log.Warnf("IPDETECT: DNS detection failed: %v — falling back to HTTP", err)
 	}
 
 	ip, err := d.detectViaTrace(forceIPv6)
 	if err == nil {
-		log.Debugf("IPDETECT: Detected via HTTP: %s", ip.Value)
+		log.Debugf("IPDETECT: detected via HTTP: %s", ip.Value)
 	}
 	return ip, err
 }

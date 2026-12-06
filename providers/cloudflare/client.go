@@ -63,9 +63,9 @@ func New(section *config.CloudflareConfig) (*Client, error) {
 
 	zoneID, err := c.ZoneID()
 	if err != nil {
-		return nil, fmt.Errorf("get zone ID: %w", err)
+		return nil, fmt.Errorf("zone ID lookup: %w", err)
 	}
-	log.Debugf("CLOUDFLARE: Zone %s: ID %s", section.ZoneName, zoneID)
+	log.Debugf("CLOUDFLARE: zone %s: ID %s", section.ZoneName, zoneID)
 	c.zoneID = zoneID
 
 	return c, nil
@@ -113,7 +113,7 @@ func (c *Client) request(method, path string, payload any) (*response, error) {
 	}
 
 	if !cfResp.Success {
-		return &cfResp, fmt.Errorf("API error: %v", cfResp.Errors)
+		return &cfResp, fmt.Errorf("API errors: %v", cfResp.Errors)
 	}
 
 	return &cfResp, nil

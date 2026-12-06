@@ -152,7 +152,7 @@ func TestParseDNSResponse(t *testing.T) {
 		{
 			name:    "rcode error",
 			resp:    txtResponse(id, 0x8183, []string{"203.0.113.1"}),
-			wantErr: "rcode=3",
+			wantErr: "rcode 3",
 		},
 		{
 			name:    "no TXT records",

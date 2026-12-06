@@ -139,10 +139,10 @@ func parseDNSResponse(resp []byte, id uint16) (string, error) {
 
 	flags := binary.BigEndian.Uint16(resp[2:4])
 	if flags&0x8000 == 0 {
-		return "", errors.New("not a DNS response")
+		return "", errors.New("not a DNS response (QR clear, RFC 1035 §4.1.1)")
 	}
 	if flags&0x000F != 0 {
-		return "", fmt.Errorf("DNS response error: rcode=%d", flags&0x000F)
+		return "", fmt.Errorf("DNS response rcode %d (RFC 1035 §4.1.1)", flags&0x000F)
 	}
 
 	// Skip the question section.

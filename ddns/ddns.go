@@ -38,7 +38,7 @@ func (r *Runner) Run() {
 		case config.ModeDelete:
 			deleters = append(deleters, p)
 		default:
-			log.Errorf("DDNS: Invalid mode: %s", p.Mode())
+			log.Errorf("DDNS: invalid mode: %s", p.Mode())
 		}
 	}
 
@@ -52,7 +52,7 @@ func (r *Runner) resolveIP(recordType string) (ipdetect.IP, error) {
 	if r.cfg.IP != config.DefaultIP {
 		ip, err := staticIP(r.cfg.IP, recordType)
 		if err == nil {
-			log.Debugf("DDNS: Using static IP: %s", ip.Value)
+			log.Debugf("DDNS: using static IP: %s", ip.Value)
 		}
 		return ip, err
 	}
@@ -106,11 +106,11 @@ func (r *Runner) upsert(providers []Provider) {
 	}
 
 	for _, recordType := range r.unionTypes(providers) {
-		log.Debugf("DDNS: Checking %s record...", recordType)
+		log.Debugf("DDNS: checking %s record", recordType)
 
 		ip, err := r.resolveIP(recordType)
 		if err != nil {
-			log.Errorf("DDNS: Failed to get WAN IP for %s record: %v", recordType, err)
+			log.Errorf("DDNS: WAN IP detection failed for %s record: %v", recordType, err)
 			continue
 		}
 
@@ -129,7 +129,7 @@ func (r *Runner) upsert(providers []Provider) {
 func (r *Runner) delete(providers []Provider) {
 	for _, p := range providers {
 		for _, recordType := range p.Types() {
-			log.Debugf("DDNS: Deleting %s record...", recordType)
+			log.Debugf("DDNS: deleting %s record", recordType)
 
 			// _ = error: the provider owns record-level logging and has
 			// already reported its own failure; the return is informational.

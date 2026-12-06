@@ -59,7 +59,7 @@ func main() {
 	versionStr := getVersion()
 	if _, err := fmt.Print(banner(versionStr)); err != nil {
 		// Degraded-but-continuing: the banner is cosmetic, startup proceeds.
-		log.Warnf("CONFIG: Failed to write banner: %v", err)
+		log.Warnf("CONFIG: banner write failed: %v", err)
 	}
 
 	// Load the configuration.
@@ -67,7 +67,7 @@ func main() {
 	if err != nil {
 		fatalStartupError("CONFIG: Failed to load config: %v", err)
 	}
-	log.Infof("CONFIG: Loaded config: %s", *configPath)
+	log.Infof("CONFIG: config loaded: %s", *configPath)
 
 	// Apply the defaults.
 	cfg.SetDefaults()
@@ -99,7 +99,7 @@ func main() {
 
 	// An interval of 0 means run once.
 	if updateInterval <= 0 {
-		log.Infof("DDNS: Single run")
+		log.Infof("DDNS: single run")
 		runUpdate()
 		return
 	}
@@ -109,13 +109,13 @@ func main() {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
-	log.Infof("DDNS: Scheduler started: every %ds (Ctrl+C to stop)", updateInterval)
+	log.Infof("DDNS: scheduler started: every %ds (Ctrl+C to stop)", updateInterval)
 
 	// Run immediately, then on every tick.
 	runUpdate()
 
 	for range ticker.C {
-		log.Debugf("DDNS: %s - Starting scheduled update...", time.Now().Format(time.DateTime))
+		log.Debugf("DDNS: scheduled update starting")
 		runUpdate()
 	}
 }
@@ -124,7 +124,7 @@ func main() {
 func printExampleConfig() {
 	data, err := config.Example()
 	if err != nil {
-		log.Errorf("CONFIG: Failed to generate example config: %v", err)
+		log.Errorf("CONFIG: example config generation failed: %v", err)
 		return
 	}
 

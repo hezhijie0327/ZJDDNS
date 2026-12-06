@@ -35,7 +35,7 @@ func (c *Client) Upsert(recordType string, ip ipdetect.IP) error {
 	// error into a duplicate create below.
 	recordID, err := c.RecordID(c.zoneID, recordType)
 	if err != nil {
-		log.Errorf("CLOUDFLARE: Failed to look up %s record %s: %v", recordType, recordName, err)
+		log.Errorf("CLOUDFLARE: %s record %s lookup failed: %v", recordType, recordName, err)
 		return err
 	}
 
@@ -49,23 +49,23 @@ func (c *Client) Upsert(recordType string, ip ipdetect.IP) error {
 
 	if recordID == "" {
 		// Missing record: create it.
-		log.Debugf("CLOUDFLARE: Record does not exist, creating...")
+		log.Debugf("CLOUDFLARE: record does not exist, creating")
 
 		if err := c.CreateRecord(c.zoneID, record); err != nil {
-			log.Errorf("CLOUDFLARE: Failed to create %s record %s: %v", recordType, recordName, err)
+			log.Errorf("CLOUDFLARE: %s record %s create failed: %v", recordType, recordName, err)
 			return err
 		}
 
-		log.Infof("CLOUDFLARE: Created %s record %s: %s (%s)", recordType, recordName, ip.Value, ip.Source)
+		log.Infof("CLOUDFLARE: created %s record %s: %s (%s)", recordType, recordName, ip.Value, ip.Source)
 		return nil
 	}
 
 	// Existing record: update it when the content differs.
-	log.Debugf("CLOUDFLARE: Record ID: %s", recordID)
+	log.Debugf("CLOUDFLARE: record ID: %s", recordID)
 
 	dnsContent, err := c.RecordContent(c.zoneID, recordID)
 	if err != nil {
-		log.Errorf("CLOUDFLARE: Failed to get DNS record: %v", err)
+		log.Errorf("CLOUDFLARE: %s record %s content fetch failed: %v", recordType, recordName, err)
 		return err
 	}
 
@@ -75,11 +75,11 @@ func (c *Client) Upsert(recordType string, ip ipdetect.IP) error {
 	}
 
 	if err := c.UpdateRecord(c.zoneID, recordID, record); err != nil {
-		log.Errorf("CLOUDFLARE: Failed to update %s record %s: %v", recordType, recordName, err)
+		log.Errorf("CLOUDFLARE: %s record %s update failed: %v", recordType, recordName, err)
 		return err
 	}
 
-	log.Infof("CLOUDFLARE: Updated %s record %s: %s -> %s (%s)", recordType, recordName, dnsContent, ip.Value, ip.Source)
+	log.Infof("CLOUDFLARE: updated %s record %s: %s -> %s (%s)", recordType, recordName, dnsContent, ip.Value, ip.Source)
 	return nil
 }
 
@@ -95,20 +95,20 @@ func (c *Client) Delete(recordType string) error {
 	// absent record — that would report the delete as a silent success.
 	recordID, err := c.RecordID(c.zoneID, recordType)
 	if err != nil {
-		log.Errorf("CLOUDFLARE: Failed to look up %s record %s: %v", recordType, recordName, err)
+		log.Errorf("CLOUDFLARE: %s record %s lookup failed: %v", recordType, recordName, err)
 		return err
 	}
 	if recordID == "" {
 		log.Debugf("CLOUDFLARE: %s record %s does not exist", recordType, recordName)
 		return nil
 	}
-	log.Debugf("CLOUDFLARE: Record ID: %s", recordID)
+	log.Debugf("CLOUDFLARE: record ID: %s", recordID)
 
 	if err := c.DeleteRecord(c.zoneID, recordID); err != nil {
-		log.Errorf("CLOUDFLARE: Failed to delete %s record %s: %v", recordType, recordName, err)
+		log.Errorf("CLOUDFLARE: %s record %s delete failed: %v", recordType, recordName, err)
 		return err
 	}
 
-	log.Infof("CLOUDFLARE: Deleted %s record %s", recordType, recordName)
+	log.Infof("CLOUDFLARE: deleted %s record %s", recordType, recordName)
 	return nil
 }
