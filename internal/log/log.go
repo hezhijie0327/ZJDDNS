@@ -91,6 +91,10 @@ func (m *Logger) Level() Level {
 	return Level(m.level.Load())
 }
 
+// IsDebug reports whether this logger emits Debug-level messages; use it
+// to gate Debugf calls with expensive argument evaluation.
+func (m *Logger) IsDebug() bool { return m.Level() >= Debug }
+
 // SetComponentFilter sets the component filter. If components is empty, all
 // components pass through (no filtering). Otherwise, only messages with a
 // matching "PREFIX:" prefix are emitted.
@@ -252,6 +256,9 @@ func Infof(format string, args ...any) { Default.Info(format, args...) }
 
 // Debugf logs a debug-level message via the default logger.
 func Debugf(format string, args ...any) { Default.Debug(format, args...) }
+
+// IsDebug reports whether the default logger emits Debug-level messages.
+func IsDebug() bool { return Default.Level() >= Debug }
 
 // SetLevel sets the logging level on the default logger.
 func SetLevel(lvl Level) { Default.SetLevel(lvl) }

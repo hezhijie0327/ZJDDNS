@@ -63,6 +63,19 @@ func TestExtractPrefix(t *testing.T) {
 	}
 }
 
+func TestIsDebug(t *testing.T) {
+	m := NewLogger()
+	m.SetLevel(Info)
+	if m.IsDebug() {
+		t.Error("IsDebug() = true at info level, want false")
+	}
+
+	m.SetLevel(Debug)
+	if !m.IsDebug() {
+		t.Error("IsDebug() = false at debug level, want true")
+	}
+}
+
 func TestComponentFilter(t *testing.T) {
 	var buf bytes.Buffer
 	m := NewLogger()
