@@ -242,6 +242,7 @@ Key flows (need reading across packages to see):
 - **Naming**: PascalCase/camelCase, acronyms all-caps (`WANIP`, `APIBase`), no `Get` prefix (`client.ZoneID()`), `any` not `interface{}`, `errors.New` for static error strings (perfsprint), `time.DateTime` over layout strings.
 - **Discarded values**: `_ =` discards of errors carry an inline reason comment — except idiomatic `defer Close`/deadline patterns (the accepted idiom). The runner's provider calls are the canonical example: the provider owns record-level logging, so the runner discards the informational error with a comment saying exactly that (see `Runner.upsert`). Undocumented discards are audit findings.
 - **Version bumping** (`sh scripts/bump-version.sh`): see Version Bumping above. Version lives in `cmd/zjddns/version.go` (`ProjectName`/`Version`/`CommitHash`/`BuildTime`, ZJDNS pattern — ldflags fields surfaced only when set).
+- **Banner art**: the startup ASCII art (`cmd/zjddns/banner.go`) is set in the **ANSI Shadow** font, following the ZJDesign design — keep the font when regenerating it.
 - **Testing style**: table-driven with `t.Run`, `TestXxx` names; tests never touch the external network — `ipdetect` tests craft DNS response bytes by hand (pure functions), `providers/cloudflare` tests run against an injectable `baseURL` (loopback httptest.Server).
 
 ## Logging

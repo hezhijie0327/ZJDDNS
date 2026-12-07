@@ -12,9 +12,9 @@ func banner(version string) string {
 ╚══════╝ ╚════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝╚═╝
   {version}
 
-  Lightweight zero-dependency DDNS updater
+  Lightweight, zero-dependency DDNS updater
   https://github.com/hezhijie0327/ZJDDNS
-__________________________________\o/________________
+____________________________________\o/______________
 `
 
 	// Plain substitution, NOT fmt.Sprintf: the artwork is inert text and any
